@@ -10,6 +10,7 @@ My agent skills for Claude Code, Codex, Cursor, and other agents that read `SKIL
 | [`ci-optimize`](skills/ci-optimize/SKILL.md) | Measures what a pull request waits on from real run history, reads the merge rules, applies the speedups that leave every check meaning the same thing, and asks before anything that changes what is checked or how the app is built. Proves the gain with a before and after table from real runs. Sets CI up when a project has none. GitHub Actions and GitLab CI. | Asking to speed up, optimize, or set up CI, or `/ci-optimize` |
 | [`agent-workflow-audit`](skills/agent-workflow-audit/SKILL.md) | Reads a repo's past agent sessions, its agent rules and docs, and whatever tracker history is reachable, and finds where agents lose time, tokens, and your attention: asks you keep repeating, mistakes they keep making, loud commands, weak validation, skipped errors. Updates the rules and docs, proposes hooks, scripts, and skills, and lists what only a human can change. Any agent CLI, any git host. | Asking to audit or optimize your agent workflow, sessions, or token use, or `/agent-workflow-audit` |
 | [`agent-docs`](skills/agent-docs/SKILL.md) | Turns a long `AGENTS.md` into a short map (what the project is, layout, how tasks run, hard rules, and a load-on-demand list) plus topic docs read only when a task needs them. Gives every existing rule one destination, or deletes it with the reason, so nothing is dropped silently. Adds a CI size budget, or extends the one you have, so the instructions cannot grow back unnoticed. | Asking to shrink, split, or restructure `AGENTS.md` or `CLAUDE.md`, or `/agent-docs` |
+| [`agent-setup`](skills/agent-setup/SKILL.md) | Audits a repo and its agent harness across 10 areas for unattended, long-running local, cloud, and orchestrated sessions: lean instructions, auto mode, deny rules, OS sandbox, cloud environments, acceptance tests and `verify` skills, fast check scripts with bounded Stop hooks, CI and `CODEOWNERS`, `REVIEW.md`, and Projects instructions. Builds and verifies the repo-side pieces on a branch and hands off exact snippets for user, GitHub, and cloud settings. | Asking to optimize a repo for agentic development, set up unattended/cloud sessions, or `/agent-setup` |
 
 The unslop skills live in their own repo: [bberka/unslop-skills](https://github.com/bberka/unslop-skills).
 
@@ -219,6 +220,26 @@ our AGENTS.md is 250 lines, split it into docs loaded on demand
 6. Lands it the way the repo does, with the before and after always-loaded bytes and the inventory in the pull request.
 
 It writes the text with the `writing-for-agents` skill loaded. It needs Node 18 or later and git; the workflow template is for GitHub Actions.
+
+### agent-setup
+
+Run it when you want to set up a repository for safe, unattended, long-running agentic development (local, cloud, or orchestrated multi-session threads).
+
+```
+/agent-setup
+/agent-setup audit only
+/agent-setup hooks and CI only
+set up this repo for unattended Claude Code sessions
+```
+
+1. Audits the repo and local environment read-only against the 10-point [checklist.md](skills/agent-setup/checklist.md) without opening secret files, reporting what exists, what is missing, and the three riskiest gaps.
+2. Asks only what cannot be inferred (plan/harness, irreversible commands, risky paths and reviewers, first unattended task) and agrees on what to change and what to skip.
+3. Builds the steering and checking layer on a new branch using [templates.md](skills/agent-setup/templates.md): lean `CLAUDE.md`/`AGENTS.md`, acceptance tests, `.claude/skills/verify/SKILL.md`, a fast Ubuntu-compatible `scripts/check.sh`, and `REVIEW.md`.
+4. Wires deterministic enforcement: a bounded cloud-only Stop hook (`.claude/hooks/on-stop.sh`), CI and `.github/CODEOWNERS`, and `permissions.deny` rules in `.claude/settings.json` (applied last so they do not block setup edits).
+5. Verifies the Stop hook in a fresh clone (pass exits `0`, broken test exits `2` with stderr summary), or gives a cloud verification prompt when the local OS cannot run Ubuntu scripts.
+6. Hands off exact snippets and steps for everything outside the repo: CLI commands, `~/.claude/settings.json` (`autoMode` and `sandbox`), GitHub branch rulesets, cloud environment settings, `prompt.txt`, Project instructions, and periodic PR review mining.
+
+Draws on [Rethinking Claude Code Best Practices](https://claude.dev/blog/rethinking-claude-code-best-practices/).
 
 ## Adding a skill
 
