@@ -157,3 +157,13 @@ When you stop supervising every tool call, four responsibilities shift from the 
   - Rely on CI, `CODEOWNERS`, and branch protection as the hard enforcement layer.
   - Skip repos where a PR comment can trigger a deploy (auto-fix is on by default in Projects).
 - Use `/schedule` for recurring/event-driven sessions and Claude Tag (Team/Enterprise) for Slack-triggered work.
+
+---
+
+## Cross-harness history retention (≥6 months)
+
+Future workflow audits, speedups, and eval loops depend on past transcripts. Check every code agent installed on this machine (and linked/remote machines when reachable):
+
+- **Claude Code**: defaults to pruning session history after 30 days. Set `"cleanupPeriodDays": 180` (or higher) in `~/.claude/settings.json`.
+- **Codex, Antigravity, OpenCode, T3 Code, Cursor, and other harnesses**: inspect each harness's config and docs for any session/log retention or auto-prune setting and confirm history is kept for at least 180 days.
+- Never print secret values while checking user-level configs; report only which harnesses were found, their retention setting or default, and the exact change needed for any harness below 180 days.
