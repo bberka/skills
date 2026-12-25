@@ -1,7 +1,7 @@
 ---
 name: agent-workflow-audit
-description: "Audits how AI coding agents actually work in a repo and fixes what wastes time, tokens, and the developer's attention. Reads past agent sessions from whichever harnesses the repo was worked in (Claude Code, Codex, OpenCode, Pi, T3 Code, and any other through a small converter), the agent rules and docs, and whatever tracker history is reachable (issues, pull requests, reviews, CI, wiki, org) on any git host. Finds asks the developer keeps repeating, mistakes agents keep making, token and time sinks, weak validation, and errors that were skipped. Then updates the agent rules and docs, proposes hooks, scripts, and skills, and lists what only a human can change. Use when the user asks to audit, analyse, or optimize their agent workflow, agent sessions or threads, agent cost or token use, or to improve AGENTS.md or CLAUDE.md from real usage. Don't use to review one change or to debug one failing session."
-argument-hint: "[scope, e.g. last 14 days, report only, tokens only, include team and org]"
+description: "Audits how AI coding agents actually work in a repo and fixes what wastes time, tokens, and the developer's attention. Reads past agent sessions from whichever harnesses the repo was worked in (Claude Code, Codex, OpenCode, Pi, T3 Code, and any other through a small converter), the agent rules and docs, and whatever tracker history is reachable (issues, pull requests, reviews, CI, wiki, org) on any git host. Finds asks the developer keeps repeating, mistakes agents keep making, token and time sinks, weak validation, and errors that were skipped; updates agent rules and docs, proposes hooks/scripts/skills, or runs focused modes for compute/tool-call speedup PRs and history-to-evals optimization loops. Use when the user asks to audit, analyse, or optimize their agent workflow, agent sessions or threads, agent cost or token use, improve AGENTS.md or CLAUDE.md from real usage, find compute or slow tool-call wins from history, or turn past agent failures into evals. Don't use to review one change or to debug one failing session."
+argument-hint: "[scope, e.g. last 14 days, report only, tokens only, speed prs, evals, include team and org]"
 ---
 
 # Agent workflow audit
@@ -20,7 +20,9 @@ Paths are relative to the folder that holds this file. Read each file when its s
 | --- | --- |
 | `scripts/session_digest.py` | Steps 2, 4, 5, and 8. `scan` digests every session of the repo, `count` counts a pattern across them by week or harness, `show` prints an excerpt of one, `compare` sets two scans side by side. `--help` lists the flags. |
 | [sources.md](sources.md) | Step 1, always. Where sessions, tracker history, and team and org material live, and how to reach them on each host. |
-| [lenses.md](lenses.md) | Step 4, always. What to look for under each lens, the signal in the digest, and the fix that usually fits. |
+| [lenses.md](lenses.md) | Step 4, default audit. What to look for under each lens, the signal in the digest, and the fix that usually fits. |
+| [speed-prs.md](speed-prs.md) | When the user asks for compute/RAM bottlenecks, slow tool-call speedups, `COMPUTE WINS`, or `TOOL CALL WINS` PRs. Follow Steps 1–2 here, then switch to `speed-prs.md`. |
+| [evals.md](evals.md) | When the user asks to turn recurring session failures into reproducible evals and iterate on rules, skills, tools, or prompts. Follow Steps 1–2 here, then switch to `evals.md`. |
 
 ## Words used here
 

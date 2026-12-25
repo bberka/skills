@@ -8,9 +8,10 @@ My agent skills for Claude Code, Codex, Cursor, and other agents that read `SKIL
 | [`challenge-feature-panel`](skills/challenge-feature-panel/SKILL.md) | The same question, asked of a panel of subagents: engineer, UX designer, everyday user, product owner, and advocate. Each reviews the idea separately, and the main agent weighs their reports into one verdict. | Asking to challenge an idea, or `/challenge-feature` |
 | [`usability-audit`](skills/usability-audit/SKILL.md) | Opens the running app on every supported device, walks the main tasks, and judges the screenshots as a hurried first-time user would. Also checks what screen reader and keyboard users get. Writes a ranked report of what would confuse or stop people, with a fix for each. Covers app screens, landing pages, and pricing pages. Changes no code. | Asking for a usability, UX, or accessibility audit, or `/usability-audit` |
 | [`ci-optimize`](skills/ci-optimize/SKILL.md) | Measures what a pull request waits on from real run history, reads the merge rules, applies the speedups that leave every check meaning the same thing, and asks before anything that changes what is checked or how the app is built. Proves the gain with a before and after table from real runs. Sets CI up when a project has none. GitHub Actions and GitLab CI. | Asking to speed up, optimize, or set up CI, or `/ci-optimize` |
-| [`agent-workflow-audit`](skills/agent-workflow-audit/SKILL.md) | Reads a repo's past agent sessions, its agent rules and docs, and whatever tracker history is reachable, and finds where agents lose time, tokens, and your attention: asks you keep repeating, mistakes they keep making, loud commands, weak validation, skipped errors. Updates the rules and docs, proposes hooks, scripts, and skills, and lists what only a human can change. Any agent CLI, any git host. | Asking to audit or optimize your agent workflow, sessions, or token use, or `/agent-workflow-audit` |
+| [`agent-workflow-audit`](skills/agent-workflow-audit/SKILL.md) | Reads a repo's past agent sessions, its agent rules and docs, and whatever tracker history is reachable, and finds where agents lose time, tokens, and your attention: asks you keep repeating, mistakes they keep making, loud commands, weak validation, skipped errors. Updates the rules and docs, proposes hooks, scripts, and skills, and also supports on-demand modes for compute/tool-call speedup PRs (`COMPUTE WINS` / `TOOL CALL WINS`) and history-to-evals optimization loops. Any agent CLI, any git host. | Asking to audit or optimize your agent workflow, sessions, compute/tool-call speed, or history-to-evals, or `/agent-workflow-audit` |
 | [`agent-docs`](skills/agent-docs/SKILL.md) | Turns a long `AGENTS.md` into a short map (what the project is, layout, how tasks run, hard rules, and a load-on-demand list) plus topic docs read only when a task needs them. Gives every existing rule one destination, or deletes it with the reason, so nothing is dropped silently. Adds a CI size budget, or extends the one you have, so the instructions cannot grow back unnoticed. | Asking to shrink, split, or restructure `AGENTS.md` or `CLAUDE.md`, or `/agent-docs` |
-| [`agent-setup`](skills/agent-setup/SKILL.md) | Audits a repo and its agent harness across 10 areas for unattended, long-running local, cloud, and orchestrated sessions: lean instructions, auto mode, deny rules, OS sandbox, cloud environments, acceptance tests and `verify` skills, fast check scripts with bounded Stop hooks, CI and `CODEOWNERS`, `REVIEW.md`, and Projects instructions. Builds and verifies the repo-side pieces on a branch and hands off exact snippets for user, GitHub, and cloud settings. | Asking to optimize a repo for agentic development, set up unattended/cloud sessions, or `/agent-setup` |
+| [`agent-setup`](skills/agent-setup/SKILL.md) | Audits a repo and its agent harness across 10 areas plus cross-harness history retention (6+ months) for unattended, long-running local, cloud, and orchestrated sessions: lean instructions, auto mode, deny rules, OS sandbox, cloud environments, acceptance tests and `verify` skills, fast check scripts with bounded Stop hooks, CI and `CODEOWNERS`, `REVIEW.md`, and Projects instructions. Builds and verifies the repo-side pieces on a branch and hands off exact snippets for user, GitHub, and cloud settings. | Asking to optimize a repo for agentic development, set up unattended/cloud sessions, preserve agent history, or `/agent-setup` |
+| [`app-optimize`](skills/app-optimize/SKILL.md) | Hunts runtime performance bottlenecks and cloud/database/API spend (plus an optional high-conviction `10x hunt` mode), stress-tests every candidate with a skeptic subagent before writing code, and ships one small benchmarked PR per surviving win. Gates risky areas (billing, auth, migrations, data deletion) for human review and stops after two empty rounds. | Asking to speed up an app, cut cloud or DB costs, run a 10x perf hunt, or `/app-optimize` |
 
 The unslop skills live in their own repo: [bberka/unslop-skills](https://github.com/bberka/unslop-skills).
 
@@ -179,6 +180,8 @@ Run it when agents in a repo feel slow or expensive, or when you notice you keep
 /agent-workflow-audit
 /agent-workflow-audit last 14 days, report only
 /agent-workflow-audit tokens only
+/agent-workflow-audit speed prs
+/agent-workflow-audit evals
 audit how my agents work in this repo and fix the rules
 ```
 
@@ -201,6 +204,10 @@ It works from what already happened, and every finding comes with the sessions i
 It needs `python3`. The tracker lens uses whichever tool reaches your host (`gh`, `glab`, `tea`, `az`, an MCP tool) and falls back to git history when none is signed in. Nothing is pushed, opened, or posted unless you ask.
 
 The report ends with baseline numbers. After the changes have been in use for a while, scan the two windows and run `session_digest.py compare` to see what moved.
+
+It also includes two on-demand modes that load only when asked:
+- **[speed-prs.md](skills/agent-workflow-audit/speed-prs.md)**: mines session history for CPU/RAM bottlenecks (parallel-agent contention) and slow tool calls, reproduces them locally, ranks wins by impact and risk, and opens one PR per win labeled `COMPUTE WINS` or `TOOL CALL WINS`.
+- **[evals.md](skills/agent-workflow-audit/evals.md)**: strips recurring session failures into minimal reproducible eval fixtures, confirms they fail on your real agent CLI, and iterates on `AGENTS.md`, skills, tools, and prompts to raise the pass rate.
 
 ### agent-docs
 
@@ -228,11 +235,12 @@ Run it when you want to set up a repository for safe, unattended, long-running a
 ```
 /agent-setup
 /agent-setup audit only
+/agent-setup history retention
 /agent-setup hooks and CI only
 set up this repo for unattended Claude Code sessions
 ```
 
-1. Audits the repo and local environment read-only against the 10-point [checklist.md](skills/agent-setup/checklist.md) without opening secret files, reporting what exists, what is missing, and the three riskiest gaps.
+1. Audits the repo and local environment read-only against the 10-point [checklist.md](skills/agent-setup/checklist.md) plus cross-harness history retention (≥6 months across Claude Code, Codex, Antigravity, etc.) without opening secret files, reporting what exists, what is missing, and the three riskiest gaps.
 2. Asks only what cannot be inferred (plan/harness, irreversible commands, risky paths and reviewers, first unattended task) and agrees on what to change and what to skip.
 3. Builds the steering and checking layer on a new branch using [templates.md](skills/agent-setup/templates.md): lean `CLAUDE.md`/`AGENTS.md`, acceptance tests, `.claude/skills/verify/SKILL.md`, a fast Ubuntu-compatible `scripts/check.sh`, and `REVIEW.md`.
 4. Wires deterministic enforcement: a bounded cloud-only Stop hook (`.claude/hooks/on-stop.sh`), CI and `.github/CODEOWNERS`, and `permissions.deny` rules in `.claude/settings.json` (applied last so they do not block setup edits).
@@ -240,6 +248,24 @@ set up this repo for unattended Claude Code sessions
 6. Hands off exact snippets and steps for everything outside the repo: CLI commands, `~/.claude/settings.json` (`autoMode` and `sandbox`), GitHub branch rulesets, cloud environment settings, `prompt.txt`, Project instructions, and periodic PR review mining.
 
 Draws on [Rethinking Claude Code Best Practices](https://claude.dev/blog/rethinking-claude-code-best-practices/).
+
+### app-optimize
+
+Run it when you want to make an application faster or cheaper to run without shipping speculative changes.
+
+```
+/app-optimize
+/app-optimize report only
+/app-optimize 10x hunt
+/app-optimize database and cost, auto-merge low risk
+```
+
+1. Maps the stack, hot paths, data stores, background jobs, logging, and reachable provider/billing info (asking once up front if billing data is missing and needed).
+2. Hunts candidates across [levers.md](skills/app-optimize/levers.md): N+1 and repeated DB trips, over-fetching, missing caches, oversized payloads, noisy logs, idle jobs, and hot-path compute. In `10x hunt` mode, spawns a fresh subagent primed to find a hidden 10x speedup on the hot path.
+3. Sends every candidate to a fresh **skeptic subagent** whose only job is to disprove it; only survivors get built.
+4. Ranks survivors by impact and risk (`low` / `medium` / `high`), marking billing, auth/permissions, migrations, and data deletion as human-gated.
+5. Ships one small benchmarked PR per surviving win with reproducible before/after numbers and CI/review follow-through (auto-merging low-risk wins only when explicitly requested).
+6. Runs follow-up rounds with a fresh subagent until two consecutive rounds find nothing worth shipping.
 
 ## Adding a skill
 

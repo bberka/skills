@@ -90,6 +90,7 @@ Hand this to the user to merge into their personal settings (never write to `~/.
 
 ```json
 {
+  "cleanupPeriodDays": 180,
   "permissions": {
     "deny": [
       "Read(~/.ssh/**)",
